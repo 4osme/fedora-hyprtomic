@@ -52,7 +52,6 @@ mouse-hide-while-typing = true
 # the line instead of letting Ghostty show its context menu. `false` keeps
 # all mouse events local, so right-click consistently opens the menu below
 # instead of competing with DMS's desktop right-click handler.
-mouse-reporting = false
 right-click-action = context-menu
 # `never` also stops a TUI from overriding shift-selection with XTSHIFTESCAPE.
 mouse-shift-capture = never

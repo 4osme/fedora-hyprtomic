@@ -10,9 +10,10 @@ setopt hist_ignore_all_dups
 # Alias
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
+alias vim='nvim'
 
 # Env
-export EDITOR=vim
+export EDITOR=nvim
 export WORDCHARS='*?_.[]~-=&;!#$%^(){}<>'
 
 # Options
