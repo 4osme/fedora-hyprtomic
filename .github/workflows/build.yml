@@ -162,7 +162,6 @@ jobs:
       # The build is fully handled by the reusable github action.
       # On pull_request it builds a PR-scoped image (does not touch :latest).
       # On push to main / schedule it publishes + signs :latest.
-      # Job id is 'bluebuild' (no matrix) => required status check name = "bluebuild".
       - name: Build Custom Image
         uses: blue-build/github-action@v1.11
         with:
