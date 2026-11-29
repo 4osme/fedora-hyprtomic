@@ -36,6 +36,7 @@ sync-skel-config:
             /usr/libexec/hyprtomic/user-config list | sed 's|^|/|'
         fi
         printf '%s\n' \
+            '/.config/mimeapps.list' \
             '/.config/hypr/user.lua' \
             '/.config/hypr/workspaces.lua' \
             '/.config/hypr/local.conf' \
