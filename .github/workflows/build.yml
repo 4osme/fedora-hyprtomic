@@ -29,7 +29,7 @@ jobs:
       image: ${{ steps.filter.outputs.image }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -80,7 +80,7 @@ jobs:
         run: dnf install -y --setopt=install_weak_deps=False git tar gzip xz zstd
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Compute RPM build id
         id: build-id
@@ -140,7 +140,7 @@ jobs:
       id-token: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # The recipe installs these through files/dnf/hyprland-local.repo.
       # files/ is bind-mounted at /tmp/files during the image build, so the
