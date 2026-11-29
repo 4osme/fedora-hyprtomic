@@ -2,7 +2,7 @@
 Name=Fcitx 5
 GenericName=Input Method
 Comment=Start the Fcitx 5 input method
-Exec=fcitx5 -d
+Exec=fcitx5 -d -u classicui
 Icon=fcitx
 Terminal=false
 Type=Application

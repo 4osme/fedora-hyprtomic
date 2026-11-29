@@ -109,12 +109,35 @@ conversion, open **Sweet IME Settings** (`sweet-settings`) and download a
 model for your user account. When upgrading from Mozkey, replace its entry
 with Sweet IME (`sweetime`) in `fcitx5-configtool`.
 
-Hyprland prefers the Wayland backend for Qt and leaves Qt and GTK free to
-select their native input contexts. X11 clients can use `XMODIFIERS=@im=fcitx`.
+GTK 3/4 on Wayland uses its native text-input context. Qt 6.7+ prefers
+Wayland input with fcitx and IBus as fallbacks; older Qt uses the fcitx
+plugin. X11 clients using XIM keep `XMODIFIERS=@im=fcitx`.
 The session exports its environment before starting the DMS target so tray
 actions and launcher entries inherit the same defaults as terminal commands.
 After updating an existing `hyprland.lua`, log out and back in: reloading the
 compositor does not change the environment of running applications.
+
+The session starts fcitx5 with **Classic UI** while keeping **Sweet IME** as
+the conversion engine. Fcitx 5.1.23 sends the brief input-method switch
+indicator as an `overlayMessage`. The Sweet UI bundled with Sweet IME v0.9.1
+renders conversion candidates but does not render that message. Switching to
+Classic UI restored the indicator in Vesktop with the same `半角/全角` key.
+To apply this in a running session, finish any composition and run
+`fcitx5 -rd -u classicui` from a host terminal.
+
+If native Wayland input itself is unavailable in Chrome, VS Code, or Vesktop,
+fully quit the app (including background processes), then test its Ozone
+backend with:
+
+```bash
+flatpak run com.google.Chrome --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3
+code --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3
+distrobox enter application -- vesktop --ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3
+```
+
+In `hyprctl clients`, check that the window reports `xwayland: 0`. Focus an
+editable field and check the switch indicator and conversion candidates
+separately.
 
 ## Machine state (HOST)
 
