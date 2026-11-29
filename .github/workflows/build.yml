@@ -163,7 +163,7 @@ jobs:
       # On pull_request it builds a PR-scoped image (does not touch :latest).
       # On push to main / schedule it publishes + signs :latest.
       - name: Build Custom Image
-        uses: blue-build/github-action@v1.11
+        uses: blue-build/github-action@v1.14
         with:
           recipe: recipe.yml
           # We already checked out above and downloaded the RPM artifact into
