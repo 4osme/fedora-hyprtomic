@@ -117,11 +117,13 @@ hl.env("XCURSOR_SIZE", "36")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
--- Prefer native Wayland text input; use xcb if a Qt build lacks Wayland.
--- Empty module overrides also clear stale values in the activation environment.
-hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("QT_IM_MODULE", "")
+-- GTK 3/4 on Wayland selects its built-in text-input-v3 context. Clear any
+-- inherited fcitx module override when exporting the session to D-Bus/DMS.
 hl.env("GTK_IM_MODULE", "")
+-- Qt 6.7+ reads the ordered list; older Qt needs the fcitx plugin on Hyprland.
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_IM_MODULES", "wayland;fcitx;ibus")
+hl.env("QT_IM_MODULE", "fcitx")
 hl.env("XMODIFIERS", "@im=fcitx")
 
 -- Autostart
