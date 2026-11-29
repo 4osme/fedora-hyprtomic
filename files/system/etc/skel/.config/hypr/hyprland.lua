@@ -6,8 +6,7 @@
 --
 -- このファイルはイメージ (SKEL) の既定値。ユーザー設定は末尾で読み込む:
 --   ~/.config/hypr/dms/*.lua          (DMS が生成) colors / outputs / layout /
---                                     input / binds / binds-user / windowrules
---                                     (cursor は SKEL 側の指定を優先)
+--                                     input / binds / binds-user / windowrules / cursor
 --   ~/.config/hypr/workspaces.lua     (任意) ワークスペース割当
 --   ~/.config/hypr/sunshine.lua       (SKEL) Sunshine ストリーミング用レイアウト
 --   ~/.config/hypr/host.lua           (任意) マシン固有
@@ -64,12 +63,12 @@ end
 --
 -- The file may not exist yet (DMS creates the fragments when it starts),
 -- so the existence check keeps the config loadable on a fresh session.
-local function _dms(name)
+local function _dms(name, load)
     local path = _HOME .. "/.config/hypr/dms/" .. name .. ".lua"
     if not _exists(path) then
         return
     end
-    local ok = pcall(require, "dms." .. name)
+    local ok = pcall(load)
     if not ok then
         hl.notification.create({ text = "hypr: failed to load dms/" .. name .. ".lua", duration = 5000 })
     end
@@ -118,12 +117,12 @@ hl.env("XCURSOR_SIZE", "36")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_TYPE", "wayland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
--- IME: fcitx5 + Mozkey run on the host (the image ships them), so GTK/Qt apps
--- reach the IME through these variables.
-hl.env("GTK_IM_MODULE", "fcitx")
-hl.env("QT_IM_MODULE", "fcitx")
+-- Prefer native Wayland text input; use xcb if a Qt build lacks Wayland.
+-- Empty module overrides also clear stale values in the activation environment.
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_IM_MODULE", "")
+hl.env("GTK_IM_MODULE", "")
 hl.env("XMODIFIERS", "@im=fcitx")
-hl.env("INPUT_METHOD", "fcitx")
 
 -- Autostart
 -- DMS (bar / launcher / control center / notifications / power menu / OSD)
@@ -131,12 +130,9 @@ hl.env("INPUT_METHOD", "fcitx")
 -- image. Start the target after exporting the environment so DMS can see
 -- WAYLAND_DISPLAY. IME (fcitx5) starts from its XDG autostart entry.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+    hl.exec_cmd([[sh -c 'dbus-update-activation-environment --systemd --all; systemctl --user start graphical-session.target hyprland-session.target']])
     hl.exec_cmd("/usr/libexec/hyprtomic/seed-dms-wallpaper")
-    hl.exec_cmd("systemctl --user start graphical-session.target")
-    hl.exec_cmd("systemctl --user start hyprland-session.target")
     hl.exec_cmd("hyprpolkitagent")
-    hl.exec_cmd("systemctl --user import-environment QT_QPA_PLATFORMTHEME GTK_IM_MODULE QT_IM_MODULE XMODIFIERS")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("gnome-keyring-daemon --start --components=secrets,pkcs11,ssh")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 36")
@@ -144,7 +140,6 @@ hl.on("hyprland.start", function()
     -- the host font caches, so the host fonts (CJK included) stay invisible
     -- and Japanese renders as tofu. Writes a per-app fontconfig fix.
     hl.exec_cmd("/usr/libexec/hyprtomic/flatpak-fonts")
-    hl.exec_cmd("sleep 2 && dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
 end)
 
 -- General
@@ -272,8 +267,12 @@ hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "a
 -- 先に読み込み、このファイル側のバインド (_bind) が上書きする。
 -- 同じキーに 2 つ登録されると Hyprland は両方を実行するため、
 -- _bind() は hl.unbind() を先に行う。
-_dms("binds")
-_dms("binds-user")
+_dms("binds", function()
+    require("dms.binds")
+end)
+_dms("binds-user", function()
+    require("dms.binds-user")
+end)
 
 -- Keybindings
 _bind(mainMod .. " + S", hl.dsp.exec_cmd("dms ipc call keybinds toggle hyprland"), { desc = "キーバインドを確認" })
@@ -517,14 +516,25 @@ hl.layer_rule({ name = "rofi",                      match = { namespace = "rofi"
 -- input   : ポインタ / キーボード設定 (Settings → Input)
 -- windowrules : ウィンドウルール (Settings → Applications → Window rules)
 --
--- dms/cursor.lua だけは読み込まない: カーソルは SKEL 側 (Bibata) と
--- dconf / GTK の設定で揃える。取り込むと DMS 既定 (Adwaita) が env を
--- 上書きし、コンポジタと GTK アプリと X11 アプリでカーソルがずれる。
-_dms("colors")
-_dms("outputs")
-_dms("layout")
-_dms("input")
-_dms("windowrules")
+-- cursor : カーソルテーマとサイズ (未生成なら SKEL の既定値)
+_dms("cursor", function()
+    require("dms.cursor")
+end)
+_dms("colors", function()
+    require("dms.colors")
+end)
+_dms("outputs", function()
+    require("dms.outputs")
+end)
+_dms("layout", function()
+    require("dms.layout")
+end)
+_dms("input", function()
+    require("dms.input")
+end)
+_dms("windowrules", function()
+    require("dms.windowrules")
+end)
 
 -- User / machine fragments, loaded last so they can override anything above.
 _dofile(_HOME .. "/.config/hypr/workspaces.lua")
