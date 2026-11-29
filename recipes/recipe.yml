@@ -244,6 +244,7 @@ modules:
         - ghostty
 
         # --- Shell / base CLI
+        - neovim
         - git
         - git-credential-oauth
         - zsh

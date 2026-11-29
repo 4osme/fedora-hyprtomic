@@ -38,6 +38,7 @@ require_file /usr/lib/systemd/system/sddm.service
 require_pkg dms
 require_pkg quickshell
 require_pkg fcitx5
+require_pkg neovim
 require_file /usr/lib64/fcitx5/sweetime.so
 require_file /usr/lib64/fcitx5/sweetui.so
 require_file /usr/share/fcitx5/inputmethod/sweetime.conf
