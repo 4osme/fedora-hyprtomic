@@ -88,7 +88,7 @@ jobs:
 
       - name: Restore cached Hyprland RPMs
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: packages/hyprland/out
           key: hyprland-rpms-${{ hashFiles('packages/hyprland/lock.yml', 'packages/hyprland/build.sh', 'packages/hyprland/specs/**') }}
@@ -114,7 +114,7 @@ jobs:
 
       - name: Save Hyprland RPMs to cache
         if: steps.cache-check.outputs.hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: packages/hyprland/out
           # A corrupt/partial restore under the exact key cannot be overwritten
