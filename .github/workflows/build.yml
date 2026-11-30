@@ -146,7 +146,7 @@ jobs:
       # files/ is bind-mounted at /tmp/files during the image build, so the
       # RPMs do not become an image layer.
       - name: Fetch self-built Hyprland RPMs
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: hyprland-rpms
           path: files/dnf/hyprland-rpms
