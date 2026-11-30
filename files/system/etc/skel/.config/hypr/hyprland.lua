@@ -307,7 +307,7 @@ _bind(mainMod .. " + P", hl.dsp.window.pseudo(), { desc = "Pseudo モード切�
 _bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { desc = "スプリット方向切り替え (dwindle)" })
 _bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { desc = "画面ロック" })
 _bind(mainMod .. " + C", hl.dsp.exec_cmd("flatpak run org.mozilla.firefox"), { desc = "Firefox を開く" })
-_bind(mainMod .. " + M", hl.dsp.exec_cmd("mission-center"), { desc = "プロセス / パフォーマンス" })
+_bind(mainMod .. " + M", hl.dsp.exec_cmd("missioncenter"), { desc = "プロセス / パフォーマンス" })
 _bind(mainMod .. " + B", hl.dsp.exec_cmd("flatpak run com.bitwarden.desktop"), { desc = "Bitwarden を開く" })
 
 -- Focus
