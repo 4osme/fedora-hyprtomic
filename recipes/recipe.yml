@@ -87,6 +87,7 @@ modules:
         # hyprland-git Provides/Conflicts hyprland and ships
         # /usr/share/wayland-sessions/hyprland.desktop plus hyprland-session.target.
         - hyprland-git
+        - hyprland-guiutils
         - hyprlock
         - hypridle
         - hyprland-qt-support # Qt Quick controls for hyprland plugins
