@@ -94,7 +94,7 @@
 | pavucontrol | container | IMG | **統合** | 基本 GUI ツール |
 | uwsm | container | IMG | **要検証** | DMS ランチャの `uwsm app` 起動に必要か確認 |
 | networkmanager（nmcli） | container | IMG | **統合** | ホスト NM を利用 |
-| hyprlock | container | IMG | **統合** | ホストに一本化 |
+| hyprlock | container | — | **置換** | DMS の画面ロックに一本化 |
 | Qt6 stack（base/declarative/wayland/5compat/imageformats/positioning/quicktimeline/sensors/tools/translations/multimedia/svg） | container | IMG | **移設** | quickshell/DMS の依存 |
 | qt5ct / qt6ct | container | IMG | **統合** | DMS が配色を生成 |
 | kvantum | container | — | **廃止** | DMS は qt6ct 経由。Kvantum テーマ設定も廃止 |
@@ -127,7 +127,7 @@
 | `.config/gtk-3.0` / `gtk-4.0` | GTK 配色 | SKEL | 継続 | 固定パレットは置かず `@import url("dank-colors.css")` のみ。DMS 生成色に统一的 |
 | `.config/hypr/hyprland.lua` | コンポジタ基本設定 | SKEL | **継続（改修）** | DMS 断片 (colors/outputs/layout/input/binds/windowrules) を `require` で取り込み、色は DMS に一本化 |
 | `.config/hypr/hypridle.conf` | アイドル | SKEL | 継続 | マシン別の緩和は USR |
-| `.config/hypr/hyprlock.conf` | ロック画面 | SKEL | 継続 | |
+| `.config/hypr/hyprlock.conf` | ロック画面 | — | **廃止** | DMS の画面ロックを使用 |
 | `.config/hypr/layouts/quadgrid.lua` | レイアウト | SKEL | 継続 | |
 | `.config/hypr/scripts/{bright,lock-sleep,on-battery}.sh` | セッション補助 | SKEL | 継続 | DMS の IPC に置換できるものは整理 |
 | `.config/hyprbind/hyprbind-theme.css` | キーバインドビューア | — | **廃止** | DMS keybinds に置換 |
@@ -178,7 +178,7 @@ wayblue の Hyprland ベースをやめ、`quay.io/fedora-ostree-desktops/base-a
 | 旧 wayblue 提供 | F45 公式の状態 | New Order |
 |---|---|---|
 | hyprland（0.5x） | 無し（F45 は 0.4x 系の古い hyprutils/hyprgraphics のみ） | `packages/hyprland` で自前ビルド |
-| hyprlock / hypridle / hyprpolkitagent / portal | 無し | 同上（ポータルは `xdg-desktop-portal-gtk` と併用） |
+| hypridle / hyprpolkitagent / portal | 無し | 同上（ポータルは `xdg-desktop-portal-gtk` と併用） |
 | aquamarine / hyprwire / hyprtoolkit / glaze | 無し | 同上 |
 | sddm + sddm-themes | 公式にある（0.21.0） | レシピで導入。F45 は greeter 表示サーバを分割しており、`sddm-wayland-generic`（weston）を明示 + `DisplayServer=wayland`。Xorg は入れない |
 | xwayland / xwayland-satellite | 公式にある | レシピで明示 |
@@ -263,7 +263,7 @@ F45 で判明したパッケージ差分:
 | `.config/ghostty/config` | SKEL | 継続 | |
 | `.config/hypr/hyprland.lua` | SKEL | **継続（DMS 対応版の正）** | NixOS 版をベースに include 構造化 |
 | `.config/hypr/theme.lua` | SKEL | 継続 | 既定配色 |
-| `.config/hypr/hypridle.conf` / `hyprlock.conf` | SKEL | 継続 | |
+| `.config/hypr/hypridle.conf` | SKEL | 継続 | DMS に画面ロックを依頼 |
 | `.config/hypr/layouts/quadgrid.lua` | SKEL | 継続 | |
 | `.config/hypr/scripts/*` | SKEL | 継続 | |
 | `.config/hyprbind/hyprbind-theme.css` | — | **廃止** | DMS keybinds に置換 |
@@ -350,7 +350,7 @@ F45 で判明したパッケージ差分:
 - ririko66z/dots-hyprland  # bibata-cursor-theme（既存）
 ```
 
-- コンポジタ一式（hyprland-git, hyprlock, hypridle, hyprpolkitagent,
+- コンポジタ一式（hyprland-git, hypridle, hyprpolkitagent,
   xdg-desktop-portal-hyprland, hyprland-qt-support, 依存ライブラリ）は
   **COPR を使わず** `packages/hyprland` で自前ビルドする（1.6）。
 

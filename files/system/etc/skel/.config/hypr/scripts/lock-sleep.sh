@@ -1,4 +1,2 @@
 #!/usr/bin/env bash
-pidof hyprlock || hyprlock &
-sleep 1
-systemctl suspend
+dms ipc call lock lock && systemctl suspend

@@ -27,7 +27,7 @@ upstream authors. See the package metadata for the exact license of each.
 
 | Path in `/etc/skel` | Source | License |
 |---|---|---|
-| `.config/hypr/` (hyprland.lua, hyprlock, hypridle, quadgrid.lua, scripts) | the user's own dotfiles | none (self-authored) |
+| `.config/hypr/` (hyprland.lua, hypridle, quadgrid.lua, scripts) | the user's own dotfiles | none (self-authored) |
 | `.local/share/backgrounds/wallpaper.jpg` | personal asset | none (personal) |
 | `.config/gtk-3.0/gtk.css`, `.config/gtk-4.0/gtk.css` | adapted from the previous matugen GTK templates | per the original matugen upstream |
 

@@ -17,7 +17,6 @@ require_file() {
 
 # Self-built Hyprland stack (packages/hyprland).
 require_pkg hyprland-git
-require_pkg hyprlock
 require_pkg hypridle
 require_pkg hyprpolkitagent
 require_pkg hyprland-qt-support
@@ -36,6 +35,7 @@ require_file /usr/lib/systemd/system/sddm.service
 
 # Shell / launcher / IME.
 require_pkg dms
+require_pkg dms-cli
 require_pkg quickshell
 require_pkg fcitx5
 require_pkg neovim

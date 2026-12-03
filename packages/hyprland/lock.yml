@@ -176,19 +176,6 @@ packages:
         url: https://github.com/hyprwm/hyprpolkitagent/archive/v0.2.0/hyprpolkitagent-0.2.0.tar.gz
         sha256: dcb1147e28efe03f308513f9dad69ab54e3cb9eca38795c4498d968b4f5ec602
 
-  - name: hyprlock
-    rpm: hyprlock
-    version: "0.9.7"
-    spec: specs/hyprlock/hyprlock.spec
-    spec_sha256: 8316abb795af6317b26792da0903d1bcec8e7eb8c252cc062cfebd2cc414c957
-    sources:
-      - name: hyprlock-0.9.7.tar.gz
-        url: https://github.com/hyprwm/hyprlock/archive/v0.9.7/hyprlock-0.9.7.tar.gz
-        sha256: 01145790570ffabd31e9b528c517bdccae76f36e72d733f00c2696d9c3bf2c88
-      - name: sdbus-2.1.0.tar.gz
-        url: https://github.com/Kistler-Group/sdbus-cpp/archive/v2.1.0/sdbus-2.1.0.tar.gz
-        sha256: 6025e5dc6cddd532ff960d14e68ced5f42a1916b23a73fea6bcb437f06992eaf
-
   - name: hypridle
     rpm: hypridle
     version: "0.1.8"

@@ -88,7 +88,6 @@ modules:
         # /usr/share/wayland-sessions/hyprland.desktop plus hyprland-session.target.
         - hyprland-git
         - hyprland-guiutils
-        - hyprlock
         - hypridle
         - hyprland-qt-support # Qt Quick controls for hyprland plugins
         - hyprpolkitagent
@@ -162,7 +161,7 @@ modules:
         # --- Auth base (polkit and hyprpolkitagent are installed above/base)
         - gnome-keyring
         - gnome-keyring-pam
-        # Fingerprint support for the SDDM/hyprlock PAM gate. libfprint is
+        # Fingerprint support for the SDDM PAM gate. libfprint is
         # generic; the CS9711 driver is a host-layer package.
         - fprintd
         - fprintd-pam
