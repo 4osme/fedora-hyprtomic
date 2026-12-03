@@ -210,6 +210,7 @@ modules:
         # dfiles optionally uses bwrap for sandboxed thumbnailers,
         # ffmpegthumbnailer for video and pdftoppm for PDF thumbnails.
         - gvfs
+        - gvfs-fuse
         - gvfs-mtp
         - gvfs-smb
         - afuse
