@@ -35,12 +35,67 @@ echo "==> YAML"
 if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' >/dev/null 2>&1; then
     python3 - <<'PY'
 import sys
+from configparser import ConfigParser
+from pathlib import Path
+
 import yaml
 
+documents = {}
 for path in ("recipes/recipe.yml", "packages/hyprland/lock.yml"):
     with open(path, encoding="utf-8") as handle:
-        yaml.safe_load(handle)
+        documents[path] = yaml.safe_load(handle)
     print(f"ok    {path}")
+
+modules = documents["recipes/recipe.yml"]["modules"]
+packages = {
+    package
+    for module in modules if module["type"] == "dnf"
+    for package in module.get("install", {}).get("packages", [])
+}
+required = {"oo7-daemon", "oo7-portal", "oo7-cli", "pam_oo7", "libsecret"}
+assert required <= packages, f"Missing keyring packages: {required - packages}"
+assert not packages & {"gnome-keyring", "gnome-keyring-pam", "kwallet", "pam-kwallet"}
+assert any(
+    "oo7-daemon.service" in module.get("user", {}).get("enabled", [])
+    for module in modules if module["type"] == "systemd"
+), "oo7-daemon.service must be enabled"
+
+root = Path("files/system")
+pam = (root / "etc/pam.d/sddm").read_text(encoding="utf-8")
+entries = [line.split() for line in pam.splitlines() if "pam_oo7.so" in line]
+assert entries == [
+    ["-auth", "optional", "pam_oo7.so"],
+    ["-password", "optional", "pam_oo7.so"],
+    ["-session", "optional", "pam_oo7.so", "auto_start"],
+], "SDDM must use oo7 for auth/password/session"
+assert "password    substack      password-auth" in pam
+assert "pam_gnome_keyring.so" not in pam and "pam_kwallet" not in pam
+assert "gnome-keyring-daemon" not in (
+    root / "etc/skel/.config/hypr/hyprland.lua"
+).read_text(encoding="utf-8")
+
+portal_paths = [
+    root / "etc/skel/.config/xdg-desktop-portal/hyprland-portals.conf",
+    root / "etc/xdg/xdg-desktop-portal/hyprland-portals.conf",
+    root / "etc/xdg/xdg-desktop-portal/portals.conf",
+]
+for path in portal_paths:
+    config = ConfigParser()
+    config.read(path, encoding="utf-8")
+    assert config["preferred"]["org.freedesktop.impl.portal.Secret"] == "oo7-portal", path
+    if path.name == "hyprland-portals.conf":
+        assert config["preferred"]["default"] == "hyprland;gtk", path
+        assert config["preferred"]["org.freedesktop.impl.portal.FileChooser"] == "gtk", path
+assert portal_paths[0].read_bytes() == portal_paths[1].read_bytes()
+
+activation = ConfigParser()
+activation.read(root / "usr/share/dbus-1/services/org.freedesktop.secrets.service")
+assert dict(activation["D-BUS Service"]) == {
+    "name": "org.freedesktop.secrets",
+    "exec": "/usr/libexec/oo7-daemon",
+    "systemdservice": "oo7-daemon.service",
+}, "Secret Service activation must use oo7"
+print("ok    oo7 packages, PAM, activation and portals")
 PY
     [ $? -eq 0 ] || fail=1
 else

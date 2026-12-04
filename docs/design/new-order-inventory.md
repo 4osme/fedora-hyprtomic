@@ -46,7 +46,7 @@
 | qt6-qtsvg / qtvirtualkeyboard / qtmultimedia / qt5compat | dnf | IMG | 継続 | SDDM テーマ依存 |
 | pipewire / pipewire-pulseaudio / wireplumber | dnf | IMG | 継続 | 音声基盤 |
 | NetworkManager / bluez | dnf | IMG | 継続 | DMS コントロールセンターが system bus 経由で利用 |
-| gnome-keyring | dnf | IMG | 継続 | PAM/秘密情報 |
+| gnome-keyring | dnf | IMG | **置換** | oo7-daemon / oo7-portal / pam_oo7。詳細は [Secret Service](secret-service.md) |
 | qt5-qtwayland | dnf | IMG | 継続 | Qt Wayland |
 | Noto CJK / Noto Color Emoji / twemoji | dnf | IMG | 継続 | 日本語・絵文字 |
 | papirus-icon-theme | dnf | IMG | 継続 | DMS のアイコンテーマ候補 |
@@ -246,7 +246,7 @@ F45 で判明したパッケージ差分:
 | `desktop.nix` | DMS / dcal / dsearch / dux-files / dgop、壁紙 seed | IMG + SKEL | **移設（フルスイート）** | DMS 一式を IMG。session seed は sync ツール |
 | `packages.nix` | ユーザーアプリ一式 | IMG/USR | **分割** | 下記 2.5 |
 | `zsh.nix` | Nix 管理 zsh プラグイン | SKEL | **移設** | Antidote を導入したホームでは共有プラグインを使用、未導入時は Fedora RPM にフォールバック |
-| `services.nix` | gnome-keyring / ydotoold | IMG | **移設** | user unit として |
+| `services.nix` | gnome-keyring / ydotoold | IMG | **移設** | oo7-daemon / ydotool の user unit として |
 | `sunshine.nix` | Sunshine user unit | IMG + SKEL | **移設（完了）** | unit は IMG、起動スクリプトと `sunshine.lua` は SKEL |
 | `matugen.nix` | ghostty 用 matugen テンプレート | SKEL | **移設** | パスは sync 時に `$HOME` 展開 |
 | `dotfiles.nix` | Nix store リンク配布 | — | **廃止** | sync-skel-config に置換 |

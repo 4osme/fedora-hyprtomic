@@ -33,6 +33,22 @@ require_file /usr/lib/systemd/system/sddm.service
 # The recipe's systemd module (which runs after this script) enables the unit;
 # `systemctl enable` itself fails the build if the unit is missing.
 
+require_pkg oo7-daemon
+require_pkg oo7-portal
+require_pkg oo7-cli
+require_pkg pam_oo7
+require_pkg libsecret
+require_file /usr/libexec/oo7-daemon
+require_file /usr/libexec/oo7-daemon-login
+require_file /usr/lib64/security/pam_oo7.so
+require_file /usr/lib/systemd/user/oo7-daemon.service
+require_file /usr/lib/systemd/user/dbus-org.freedesktop.secrets.service
+require_file /usr/lib/systemd/user/oo7-portal.service
+require_file /usr/share/dbus-1/services/org.freedesktop.secrets.service
+require_file /usr/share/xdg-desktop-portal/portals/oo7-portal.portal
+require_file /etc/xdg/xdg-desktop-portal/hyprland-portals.conf
+require_file /etc/xdg/xdg-desktop-portal/portals.conf
+
 # Shell / launcher / IME.
 require_pkg dms
 require_pkg dms-cli

@@ -107,12 +107,6 @@ modules:
         - sddm
         - sddm-wayland-generic
         - sddm-themes # Qt6 theme (QtVersion=6); no Qt5 QML modules needed
-        # PAM helpers referenced by files/system/etc/pam.d/sddm. pam_oo7 is
-        # Fedora's own addition; without the module PAM logs a dlopen error on
-        # every login.
-        - kwallet
-        - pam-kwallet
-        - pam_oo7
 
         # --- ujust (ublue-os-just's stock justfile imports our 60-custom.just)
         - just
@@ -159,8 +153,11 @@ modules:
         - bluez-obexd
 
         # --- Auth base (polkit and hyprpolkitagent are installed above/base)
-        - gnome-keyring
-        - gnome-keyring-pam
+        - oo7-daemon
+        - oo7-portal
+        - oo7-cli
+        - pam_oo7
+        - libsecret
         # Fingerprint support for the SDDM PAM gate. libfprint is
         # generic; the CS9711 driver is a host-layer package.
         - fprintd
@@ -291,6 +288,7 @@ modules:
         - hyprtomic-zsh-default.service
     user:
       enabled:
+        - oo7-daemon.service
         - ydotool.service
         # Polls running distroboxes for installed/removed GUI apps and keeps
         # the DMS launcher's .desktop entries in sync.
