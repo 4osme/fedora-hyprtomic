@@ -114,6 +114,16 @@ packages:
         url: https://github.com/hyprwm/hyprtoolkit/archive/v0.6.0/hyprtoolkit-0.6.0.tar.gz
         sha256: 53c41be72af97d9ede274a63c9c1034c58726d862905763ed6e5a564ae42ba6b
 
+  - name: hyprland-guiutils
+    rpm: hyprland-guiutils
+    version: "0.2.2"
+    spec: specs/hyprland-guiutils/hyprland-guiutils.spec
+    spec_sha256: b1c8605a88eff6419397fe4668436fb2ee87830684aa3b347219ea56eab24383
+    sources:
+      - name: hyprland-guiutils-0.2.2.tar.gz
+        url: https://github.com/hyprwm/hyprland-guiutils/archive/v0.2.2/hyprland-guiutils-0.2.2.tar.gz
+        sha256: 16f92a6c5a22ac58e1fc313f6b202c188da45e804e1f21ff57dfd0da5c1a01b7
+
   - name: hyprland
     rpm: hyprland-git
     version: "0.57.1^5.git151b043"
@@ -165,19 +175,6 @@ packages:
       - name: hyprpolkitagent-0.2.0.tar.gz
         url: https://github.com/hyprwm/hyprpolkitagent/archive/v0.2.0/hyprpolkitagent-0.2.0.tar.gz
         sha256: dcb1147e28efe03f308513f9dad69ab54e3cb9eca38795c4498d968b4f5ec602
-
-  - name: hyprlock
-    rpm: hyprlock
-    version: "0.9.7"
-    spec: specs/hyprlock/hyprlock.spec
-    spec_sha256: 8316abb795af6317b26792da0903d1bcec8e7eb8c252cc062cfebd2cc414c957
-    sources:
-      - name: hyprlock-0.9.7.tar.gz
-        url: https://github.com/hyprwm/hyprlock/archive/v0.9.7/hyprlock-0.9.7.tar.gz
-        sha256: 01145790570ffabd31e9b528c517bdccae76f36e72d733f00c2696d9c3bf2c88
-      - name: sdbus-2.1.0.tar.gz
-        url: https://github.com/Kistler-Group/sdbus-cpp/archive/v2.1.0/sdbus-2.1.0.tar.gz
-        sha256: 6025e5dc6cddd532ff960d14e68ced5f42a1916b23a73fea6bcb437f06992eaf
 
   - name: hypridle
     rpm: hypridle

@@ -136,7 +136,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/libexec/hyprtomic/seed-dms-wallpaper")
     hl.exec_cmd("hyprpolkitagent")
     hl.exec_cmd("hypridle")
-    hl.exec_cmd("gnome-keyring-daemon --start --components=secrets,pkcs11,ssh")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 36")
     -- Chromium/Electron flatpaks ship their own fontconfig and cannot read
     -- the host font caches, so the host fonts (CJK included) stay invisible
@@ -305,9 +304,9 @@ end, { desc = "フローティング切り替え" })
 _bind("SUPER + Alt_L", hl.dsp.exec_cmd("dms ipc call widget toggle launcherButton"), { desc = "アプリランチャを開く" })
 _bind(mainMod .. " + P", hl.dsp.window.pseudo(), { desc = "Pseudo モード切り替え (dwindle)" })
 _bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { desc = "スプリット方向切り替え (dwindle)" })
-_bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { desc = "画面ロック" })
+_bind(mainMod .. " + L", hl.dsp.exec_cmd("dms ipc call lock lock"), { desc = "画面ロック" })
 _bind(mainMod .. " + C", hl.dsp.exec_cmd("flatpak run org.mozilla.firefox"), { desc = "Firefox を開く" })
-_bind(mainMod .. " + M", hl.dsp.exec_cmd("mission-center"), { desc = "プロセス / パフォーマンス" })
+_bind(mainMod .. " + M", hl.dsp.exec_cmd("missioncenter"), { desc = "プロセス / パフォーマンス" })
 _bind(mainMod .. " + B", hl.dsp.exec_cmd("flatpak run com.bitwarden.desktop"), { desc = "Bitwarden を開く" })
 
 -- Focus

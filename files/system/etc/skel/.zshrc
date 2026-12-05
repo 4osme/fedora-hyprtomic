@@ -99,14 +99,6 @@ for f in ~/.config/zshrc.d/*.zsh(N) ~/.config/zshrc.d/*.sh(N); do
     source "$f"
 done
 
-# Bitwarden SSH agent. Native builds use the home-directory socket; the
-# Flatpak path is kept as a fallback.
-if [[ -S "$HOME/.bitwarden-ssh-agent.sock" ]]; then
-    export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
-elif [[ -S "$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock" ]]; then
-    export SSH_AUTH_SOCK="$HOME/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"
-fi
-
 # Keep the image's Fedora plugins available without an Antidote install.
 # Syntax highlighting deliberately runs after compinit and user snippets.
 if [[ -z $_hyprtomic_antidote ]]; then
@@ -116,3 +108,7 @@ if [[ -z $_hyprtomic_antidote ]]; then
         source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
 unset _hyprtomic_antidote
+
+if [[ -f "$HOME/.zshrc_user" ]]; then
+    source "$HOME/.zshrc_user"
+fi

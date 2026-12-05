@@ -87,7 +87,7 @@ modules:
         # hyprland-git Provides/Conflicts hyprland and ships
         # /usr/share/wayland-sessions/hyprland.desktop plus hyprland-session.target.
         - hyprland-git
-        - hyprlock
+        - hyprland-guiutils
         - hypridle
         - hyprland-qt-support # Qt Quick controls for hyprland plugins
         - hyprpolkitagent
@@ -107,12 +107,6 @@ modules:
         - sddm
         - sddm-wayland-generic
         - sddm-themes # Qt6 theme (QtVersion=6); no Qt5 QML modules needed
-        # PAM helpers referenced by files/system/etc/pam.d/sddm. pam_oo7 is
-        # Fedora's own addition; without the module PAM logs a dlopen error on
-        # every login.
-        - kwallet
-        - pam-kwallet
-        - pam_oo7
 
         # --- ujust (ublue-os-just's stock justfile imports our 60-custom.just)
         - just
@@ -159,9 +153,12 @@ modules:
         - bluez-obexd
 
         # --- Auth base (polkit and hyprpolkitagent are installed above/base)
-        - gnome-keyring
-        - gnome-keyring-pam
-        # Fingerprint support for the SDDM/hyprlock PAM gate. libfprint is
+        - oo7-daemon
+        - oo7-portal
+        - oo7-cli
+        - pam_oo7
+        - libsecret
+        # Fingerprint support for the SDDM PAM gate. libfprint is
         # generic; the CS9711 driver is a host-layer package.
         - fprintd
         - fprintd-pam
@@ -210,6 +207,7 @@ modules:
         # dfiles optionally uses bwrap for sandboxed thumbnailers,
         # ffmpegthumbnailer for video and pdftoppm for PDF thumbnails.
         - gvfs
+        - gvfs-fuse
         - gvfs-mtp
         - gvfs-smb
         - afuse
@@ -290,6 +288,7 @@ modules:
         - hyprtomic-zsh-default.service
     user:
       enabled:
+        - oo7-daemon.service
         - ydotool.service
         # Polls running distroboxes for installed/removed GUI apps and keeps
         # the DMS launcher's .desktop entries in sync.
@@ -303,7 +302,5 @@ modules:
         install:
           - com.google.Chrome
           - io.github.flattool.Warehouse
-          - org.gnome.Loupe
-          - com.bitwarden.desktop
 
   - type: signing # proper policy & signing for signed images
