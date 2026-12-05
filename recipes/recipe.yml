@@ -302,7 +302,5 @@ modules:
         install:
           - com.google.Chrome
           - io.github.flattool.Warehouse
-          - org.gnome.Loupe
-          - com.bitwarden.desktop
 
   - type: signing # proper policy & signing for signed images
