@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Manual Sunshine session helper for main-desktop.
 
-  start   create the HEADLESS-1 virtual output (1920x1080@60), switch Hyprland
-          to it (physical outputs disabled until `stop`) and restart the
-          Sunshine user unit
-  stop    stop Sunshine, re-apply Dux Shell's monitor layout (DMS outputs.lua)
-          and remove the virtual output
+  start   create the HEADLESS-1 virtual output (1920x1080@60), disable every
+          other output, switch Hyprland to it and restart the Sunshine user
+          unit
+  stop    stop Sunshine, re-enable the outputs disabled by `start` and disable
+          the virtual output
   status  print the Sunshine unit and the current monitor layout
 
 Sunshine is intentionally not started by systemd at login. The display
@@ -85,16 +85,90 @@ def remove_output(env, name):
         run("hyprctl", "output", "remove", name, env=env)
 
 
-def remove_headless(env):
-    for name in [
-        item["name"] for item in monitors(env) if item["name"].startswith(HEADLESS_PREFIX)
-    ]:
-        remove_output(env, name)
+def disable_output(env, name):
+    run(
+        "hyprctl", "repl",
+        "hl.monitor({ output = %s, disabled = true })" % json.dumps(name),
+        env=env,
+    )
+
+
+def enable_output(env, output):
+    """Enable an output again with the mode it had before the session."""
+    run(
+        "hyprctl", "repl",
+        'hl.monitor({ output = %s, mode = %s, position = %s, scale = %s, '
+        'transform = %d, bitdepth = 8, cm = "edid", supports_hdr = -1, '
+        'supports_wide_color = -1 })'
+        % (
+            json.dumps(output["output"]),
+            json.dumps(output["mode"]),
+            json.dumps(output["position"]),
+            output["scale"],
+            output["transform"],
+        ),
+        env=env,
+    )
+
+
+def enable_outputs(env, outputs):
+    """Re-enable remembered outputs that the config reload left disabled."""
+    disabled = {
+        item.get("name") for item in all_monitors(env) if item.get("disabled")
+    }
+    for output in outputs:
+        if output["output"] in disabled:
+            enable_output(env, output)
+
+
+def disable_headless(env):
+    for item in all_monitors(env):
+        if item["name"].startswith(HEADLESS_PREFIX):
+            disable_output(env, item["name"])
+
+
+def headless_disabled(env):
+    return all(
+        item.get("disabled")
+        for item in all_monitors(env)
+        if item["name"].startswith(HEADLESS_PREFIX)
+    )
+
+
+def set_headless(env, name):
+    run(
+        "hyprctl", "repl",
+        'hl.monitor({ output = %s, mode = "1920x1080@60", position = "0x0", '
+        "scale = 1.0, transform = 0 })" % json.dumps(name),
+        env=env,
+    )
+
+
+def set_headless_layout(env):
+    """Use the default dwindle layout for the workspaces on the virtual output."""
+    for workspace in range(1, 9):
+        run(
+            "hyprctl", "repl",
+            'hl.workspace_rule({ workspace = "%d", layout = "dwindle" })'
+            % workspace,
+            env=env,
+        )
+    # A workspace rule alone does not re-evaluate existing workspaces.
+    run(
+        "hyprctl", "repl",
+        'hl.layout.register("sunshine-session-layout", '
+        "{ recalculate = function() end })",
+        env=env,
+    )
 
 
 def ensure_headless(env, name=HEADLESS):
+    # Disabled HEADLESS outputs still exist, so look at `monitors all` and
+    # re-use them instead of trying to create a second output with the name.
     existing = [
-        item["name"] for item in monitors(env) if item["name"].startswith(HEADLESS_PREFIX)
+        item["name"]
+        for item in all_monitors(env)
+        if item["name"].startswith(HEADLESS_PREFIX)
     ]
     if name in existing:
         return name
@@ -104,7 +178,7 @@ def ensure_headless(env, name=HEADLESS):
     run("hyprctl", "output", "create", "headless", name, env=env)
     for _ in range(30):
         time.sleep(0.1)
-        if name in {item["name"] for item in monitors(env)}:
+        if name in {item["name"] for item in all_monitors(env)}:
             return name
     raise RuntimeError(f"headless output {name} did not appear")
 
@@ -192,6 +266,18 @@ def start():
         set_config("capture", "wlr")
         set_config("output_name", name)
         run("hyprctl", "reload", env=env)
+        # Do not rely on the config alone: apply the session layout directly so
+        # it also works when host config changes (or a reload) missed a rule.
+        set_headless(env, name)
+        set_headless_layout(env)
+        to_disable = {item["output"] for item in remembered}
+        to_disable.update(
+            item["name"]
+            for item in monitors(env)
+            if not item["name"].startswith(HEADLESS_PREFIX)
+        )
+        for output in sorted(to_disable):
+            disable_output(env, output)
         sunshine("restart")
     except Exception:
         if not already_active:
@@ -222,14 +308,16 @@ def stop():
     if env:
         run("hyprctl", "reload", env=env)
         if had_session:
-            # Do not overwrite DMS rules with stale pre-session geometry.
+            # The reload restores DMS, but an output that could not be brought
+            # up stays disabled, so re-apply the remembered modes explicitly.
+            enable_outputs(env, outputs)
             if outputs and not outputs_restored(outputs, env):
                 raise RuntimeError("DMS reload did not restore all physical outputs; state retained for retry")
-            remove_headless(env)
-            if HEADLESS in {item["name"] for item in monitors(env)}:
-                raise RuntimeError("HEADLESS-1 could not be removed; state retained for retry")
+            disable_headless(env)
+            if not headless_disabled(env):
+                raise RuntimeError("HEADLESS-1 could not be disabled; state retained for retry")
     PHYSICAL_STATE.unlink(missing_ok=True)
-    log("stopped: Sunshine stopped, DMS monitor layout restored, HEADLESS-1 removed")
+    log("stopped: Sunshine stopped, physical outputs re-enabled, HEADLESS-1 disabled")
 
 
 def status():

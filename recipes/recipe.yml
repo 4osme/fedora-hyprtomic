@@ -67,6 +67,10 @@ modules:
         - ririko66z-dots-hyprland.repo # bibata-cursor-theme, jetbrains-mono-nf-fonts
         - terra.repo # mission-center (scoped with includepkgs)
         - hyprland-local.repo # self-built compositor stack (packages/hyprland)
+      # Fedora's libva-intel-media-driver ships only the royalty-free codecs
+      # (AV1/VP9). RPM Fusion's intel-media-driver is the full iHD build with
+      # H.264/HEVC encode, which VA-API streaming relies on.
+      nonfree: rpmfusion
     install:
       skip-unavailable: true
       packages:
@@ -171,6 +175,10 @@ modules:
         - opus
         - libopusenc
         - libva
+        # Full iHD build (H.264/HEVC encode). It installs into
+        # /usr/lib64/dri-nonfree, which libva probes before /usr/lib64/dri, so
+        # it takes precedence over Fedora's royalty-free-only driver.
+        - intel-media-driver
         - numactl-libs
         - pulseaudio-libs
         - libwayland-client

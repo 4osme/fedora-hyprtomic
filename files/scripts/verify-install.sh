@@ -65,8 +65,11 @@ require_file /usr/bin/sweet-settings
 require_pkg ublue-os-just
 require_file /usr/share/ublue-os/just/60-custom.just
 
-# Streaming host (JIS-patched source build).
+# Streaming host (JIS-patched source build). Sunshine needs the full iHD
+# driver for H.264/HEVC VA-API encode; the Fedora package is decode/AV1 only.
 require_file /usr/bin/sunshine
+require_pkg intel-media-driver
+require_file /usr/lib64/dri-nonfree/iHD_drv_video.so
 
 # Xwayland path used by the compositor and DMS.
 require_pkg xwayland-satellite
