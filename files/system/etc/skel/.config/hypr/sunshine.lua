@@ -79,8 +79,13 @@ elseif profileNative then
     applySunshineLayout("preferred")
 elseif sessionActive then
     -- `sunshine-session start` owns the physical layout for the whole session:
-    -- a client connect/disconnect must not bring the 4K panel back.
+    -- a client connect/disconnect must not bring the 4K panel back. The virtual
+    -- output uses the default dwindle layout.
     applySunshineLayout("preferred")
+    for i = 1, 8 do
+        hl.workspace_rule({ workspace = tostring(i), layout = "dwindle" })
+    end
+    hl.layout.register("sunshine-session-refresh", { recalculate = function() end })
 else
     -- No session and no client: keep the virtual output alive (Sunshine probes
     -- it) and park it far to the right so DMS outputs.lua keeps the real layout.
