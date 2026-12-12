@@ -2,8 +2,8 @@
 # Build Sunshine with the JIS keyboard patches and install it to /usr.
 #
 # Upstream has not merged the JIS key mapping yet (LizardByte/Sunshine#5542,
-# LizardByte/libvirtualhid#101), so the image rebuilds the release the patches
-# were tested against (v2026.914.233613, commit 63d35f70) with:
+# LizardByte/libvirtualhid#101), so the image rebuilds the pinned release below
+# with:
 #
 #   0001  uinput path honours SS_KBE_FLAG_NON_NORMALIZED
 #   0002  Wayland layout validation is retried instead of cached
@@ -14,6 +14,7 @@
 # host, not an NVIDIA frame-buffer capture host.
 set -oue pipefail
 
+version="v2026.914.233613"
 commit="63d35f702ee9e362e43263742981836ec0710384"
 patches="/usr/share/hyprtomic/sunshine/patches"
 src="/var/tmp/sunshine"
@@ -34,7 +35,7 @@ dnf install -y --setopt=install_weak_deps=False \
 
 echo "==> Sunshine: fetching ${commit}"
 rm -rf "$src" "$build"
-git clone --depth 1 --branch v2026.914.233613 \
+git clone --depth 1 --branch "$version" \
     https://github.com/LizardByte/Sunshine.git "$src"
 if [ "$(git -C "$src" rev-parse HEAD)" != "$commit" ]; then
     echo "unexpected Sunshine commit; expected ${commit}" >&2
