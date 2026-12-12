@@ -1,0 +1,151 @@
+name: image-build
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build (defaults to the caller's commit)
+        required: false
+        type: string
+        default: ""
+      publish:
+        description: Push and sign the built image
+        required: false
+        type: boolean
+        default: true
+      pr_event_number:
+        description: PR number used by BlueBuild for PR tags
+        required: false
+        type: string
+        default: ""
+      tag_date:
+        description: Tag the published image with the current date
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      SIGNING_SECRET:
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  # Fedora 45 does not ship a usable Hyprland stack, so we build the pinned set
+  # from packages/hyprland/lock.yml. The cache key is the lock/spec/build-script
+  # content: an unchanged set is restored instead of rebuilt, and the RPMs are
+  # passed to the image job as an artifact.
+  hyprland-rpms:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:45
+      options: --user root
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install checkout/cache prerequisites
+        run: dnf install -y --setopt=install_weak_deps=False git tar gzip xz zstd
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Compute RPM build id
+        id: build-id
+        run: echo "value=$(sha256sum packages/hyprland/lock.yml | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore cached Hyprland RPMs
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: packages/hyprland/out
+          key: hyprland-rpms-${{ hashFiles('packages/hyprland/lock.yml', 'packages/hyprland/build.sh', 'packages/hyprland/specs/**') }}
+
+      - name: Validate restored cache
+        id: cache-check
+        run: |
+          set -euo pipefail
+          if [[ -f packages/hyprland/out/.complete ]] \
+             && grep -qx "build_id=${{ steps.build-id.outputs.value }}" packages/hyprland/out/.complete \
+             && compgen -G 'packages/hyprland/out/*.rpm' >/dev/null; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+            echo "restored $(find packages/hyprland/out -name '*.rpm' | wc -l) RPMs from cache"
+          else
+            rm -rf packages/hyprland/out
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+            echo "no matching cache entry; the RPMs will be rebuilt"
+          fi
+
+      - name: Build Hyprland RPMs
+        if: steps.cache-check.outputs.hit != 'true'
+        run: bash packages/hyprland/build.sh
+
+      - name: Save Hyprland RPMs to cache
+        if: steps.cache-check.outputs.hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: packages/hyprland/out
+          key: hyprland-rpms-${{ hashFiles('packages/hyprland/lock.yml', 'packages/hyprland/build.sh', 'packages/hyprland/specs/**') }}${{ steps.cache.outputs.cache-hit == 'true' && format('-rebuild-{0}', github.run_id) || '' }}
+
+      - name: Upload RPM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hyprland-rpms
+          path: packages/hyprland/out
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: true
+
+  build-image:
+    needs: hyprland-rpms
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Fetch self-built Hyprland RPMs
+        uses: actions/download-artifact@v4
+        with:
+          name: hyprland-rpms
+          path: files/dnf/hyprland-rpms
+
+      - name: Verify Hyprland repo is complete
+        run: |
+          set -euo pipefail
+          test -f files/dnf/hyprland-rpms/.complete
+          compgen -G 'files/dnf/hyprland-rpms/*.rpm' >/dev/null
+          test -f files/dnf/hyprland-rpms/repodata/repomd.xml
+          echo "local Hyprland repo: $(find files/dnf/hyprland-rpms -name '*.rpm' | wc -l) RPMs"
+
+      # publish=false can be used for validation builds that must not push an
+      # image. Normal PR/push runs publish as before.
+      - name: Build Custom Image
+        uses: blue-build/github-action@v1.11
+        with:
+          recipe: recipe.yml
+          skip_checkout: true
+          cosign_private_key: ${{ secrets.SIGNING_SECRET }}
+          registry_token: ${{ github.token }}
+          pr_event_number: ${{ inputs.pr_event_number }}
+          push: ${{ inputs.publish }}
+          maximize_build_space: true
+          use_cache: true
+
+      # Keep a dated tag of the published :latest for rollback.
+      - name: Tag image with date
+        if: ${{ inputs.publish && inputs.tag_date }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y skopeo
+          DATE=$(date +%Y.%m.%d)
+          IMAGE="ghcr.io/${{ github.repository }}"
+          echo "Tagging $IMAGE:latest as $IMAGE:$DATE"
+          skopeo copy \
+            --dest-creds "${{ github.actor }}:${{ github.token }}" \
+            "docker://$IMAGE:latest" \
+            "docker://$IMAGE:$DATE"

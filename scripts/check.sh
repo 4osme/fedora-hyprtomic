@@ -105,6 +105,7 @@ fi
 echo "==> shellcheck"
 if command -v shellcheck >/dev/null 2>&1; then
     shellcheck -S warning -s bash files/scripts/*.sh || fail=1
+    shellcheck -S warning -s bash scripts/*.sh || fail=1
     shellcheck -S warning -s bash \
         packages/hyprland/build.sh packages/hyprland/update-lock.sh || fail=1
     shellcheck -S warning -s bash \

@@ -1,0 +1,146 @@
+name: update-deps
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # daily 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      sunshine_tag:
+        description: Sunshine tag to test instead of the latest stable release
+        required: false
+        type: string
+
+concurrency:
+  group: update-deps
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.repository == '4osme/fedora-hyprtomic'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      branch: ${{ steps.commit.outputs.branch }}
+      pr: ${{ steps.pr.outputs.number }}
+    steps:
+      - name: Check token
+        env:
+          UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$UPDATE_TOKEN" ]]; then
+            echo "UPDATE_TOKEN is not configured; see docs/design/dependency-updates.md" >&2
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.UPDATE_TOKEN }}
+
+      - name: Refresh pins
+        id: update
+        env:
+          GITHUB_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+          SUNSHINE_TAG: ${{ inputs.sunshine_tag }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ -n "$SUNSHINE_TAG" ]]; then
+            args+=(--sunshine-tag "$SUNSHINE_TAG")
+          fi
+          bash scripts/update-deps.sh "${args[@]}"
+
+      - name: Commit update branch
+        id: commit
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          branch="deps/auto"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add files/scripts/install-sweet-ime.sh files/scripts/install-sunshine.sh
+          git commit -m "deps: update pinned upstream dependencies"
+          git push --force origin "$branch"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        id: pr
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+          BRANCH: ${{ steps.commit.outputs.branch }}
+        run: |
+          set -euo pipefail
+          number=$(gh pr list --head "$BRANCH" --state open --author "@me" \
+            --json number --jq '.[0].number // empty')
+          if [[ -z "$number" ]]; then
+            url=$(gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "deps: update pinned upstream dependencies" \
+              --body "Automated update of the pinned Sweet IME and Sunshine versions. The required bluebuild check validates the image before merge.")
+            number=$(gh pr view "$url" --json number --jq '.number')
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+  merge:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for PR builds
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+          PR: ${{ needs.update.outputs.pr }}
+          BRANCH: ${{ needs.update.outputs.branch }}
+        run: |
+          set -euo pipefail
+          head=$(gh pr view "$PR" --json headRefOid --jq '.headRefOid')
+
+          wait_for_run() {
+            local workflow=$1 run_id=""
+            for _ in $(seq 1 240); do
+              run_id=$(gh run list \
+                --workflow "$workflow" \
+                --branch "$BRANCH" \
+                --event pull_request \
+                --limit 20 \
+                --json databaseId,headSha \
+                --jq "[.[] | select(.headSha == \"$head\")][0].databaseId // empty")
+              if [[ -n "$run_id" ]]; then
+                break
+              fi
+              sleep 30
+            done
+            if [[ -z "$run_id" ]]; then
+              echo "$workflow did not start within 2 hours" >&2
+              exit 1
+            fi
+            gh run watch "$run_id" --exit-status --interval 30
+          }
+
+          wait_for_run build.yml
+          wait_for_run lint.yml
+
+      - name: Merge pull request
+        env:
+          GH_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+          PR: ${{ needs.update.outputs.pr }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 12); do
+            mergeable=$(gh pr view "$PR" --json mergeable --jq '.mergeable')
+            if [[ "$mergeable" == "MERGEABLE" ]]; then
+              break
+            fi
+            sleep 10
+          done
+          head=$(gh pr view "$PR" --json headRefOid --jq '.headRefOid')
+          gh pr merge "$PR" --squash --delete-branch --match-head-commit "$head"
