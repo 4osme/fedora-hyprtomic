@@ -92,7 +92,7 @@ jobs:
           key: hyprland-rpms-${{ hashFiles('packages/hyprland/lock.yml', 'packages/hyprland/build.sh', 'packages/hyprland/specs/**') }}${{ steps.cache.outputs.cache-hit == 'true' && format('-rebuild-{0}', github.run_id) || '' }}
 
       - name: Upload RPM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: hyprland-rpms
           path: packages/hyprland/out
