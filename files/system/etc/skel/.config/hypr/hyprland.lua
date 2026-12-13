@@ -307,7 +307,6 @@ _bind(mainMod .. " + J", hl.dsp.layout("togglesplit"), { desc = "スプリット
 _bind(mainMod .. " + L", hl.dsp.exec_cmd("dms ipc call lock lock"), { desc = "画面ロック" })
 _bind(mainMod .. " + C", hl.dsp.exec_cmd("flatpak run org.mozilla.firefox"), { desc = "Firefox を開く" })
 _bind(mainMod .. " + M", hl.dsp.exec_cmd("missioncenter"), { desc = "プロセス / パフォーマンス" })
-_bind(mainMod .. " + B", hl.dsp.exec_cmd("flatpak run com.bitwarden.desktop"), { desc = "Bitwarden を開く" })
 
 -- Focus
 _bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }),  { desc = "フォーカス移動: 左" })
