@@ -96,6 +96,16 @@ assert dict(activation["D-BUS Service"]) == {
     "systemdservice": "oo7-daemon.service",
 }, "Secret Service activation must use oo7"
 print("ok    oo7 packages, PAM, activation and portals")
+
+# Bitwarden system-auth unlock (distrobox build) checks
+# host polkitd for action com.bitwarden.Bitwarden.unlock; the container /
+# sandbox cannot install it itself on this immutable image.
+bitwarden_policy = (
+    root / "usr/share/polkit-1/actions/com.bitwarden.Bitwarden.policy"
+).read_text(encoding="utf-8")
+assert 'id="com.bitwarden.Bitwarden.unlock"' in bitwarden_policy
+assert "<allow_active>auth_self</allow_active>" in bitwarden_policy
+print("ok    bitwarden polkit unlock action")
 PY
     [ $? -eq 0 ] || fail=1
 else
