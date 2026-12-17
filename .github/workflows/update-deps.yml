@@ -17,6 +17,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  GH_REPO: ${{ github.repository }}
+
 jobs:
   update:
     if: github.repository == '4osme/fedora-hyprtomic'
@@ -143,4 +146,4 @@ jobs:
             sleep 10
           done
           head=$(gh pr view "$PR" --json headRefOid --jq '.headRefOid')
-          gh pr merge "$PR" --squash --delete-branch --match-head-commit "$head"
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --delete-branch --match-head-commit "$head"
