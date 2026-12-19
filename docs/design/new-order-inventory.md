@@ -285,7 +285,7 @@ F45 で判明したパッケージ差分:
 | ファイル | 内容 | 新レイヤ | 判定 | 備考 |
 |---|---|---|---|---|
 | `gpu.nix` | Intel Arrow Lake GPU / VA-API / oneVPL | HOST | **移設（任意）** | Fedora の intel-media-driver 等 |
-| `npu.nix` | Intel NPU driver/firmware | HOST | **移設（任意）** | このマシン専用 |
+| `npu.nix` | Intel NPU driver/firmware | IMG | **移設** | Fedora の `intel-npu-driver`。firmware はベースイメージ |
 | `fingerprint.nix` | CS9711 libfprint fork | HOST | **移設（任意）** | COPR `cwt/libfprint-cs9711` 等 |
 | `sunshine.nix` | Sunshine パッケージ | IMG + HOST | **分割** | JIS パッチは IMG、導入可否は HOST |
 | `storage.nix` / `hardware-configuration.nix` | ディスク構成 | — | **廃止** | ostree が管理 |

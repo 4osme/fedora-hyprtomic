@@ -73,6 +73,10 @@ require_file /usr/bin/sunshine
 require_pkg intel-media-driver
 require_file /usr/lib64/dri-nonfree/iHD_drv_video.so
 
+# Intel NPU user-space driver (Core Ultra AI Boost).
+require_pkg intel-npu-driver
+require_file /usr/lib64/libze_intel_npu.so.1
+
 # Xwayland path used by the compositor and DMS.
 require_pkg xwayland-satellite
 
