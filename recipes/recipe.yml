@@ -167,6 +167,11 @@ modules:
         - fprintd
         - fprintd-pam
 
+        # --- Intel NPU (Core Ultra AI Boost)
+        # Fedora ships the Level Zero user-space driver; the kernel module and
+        # firmware come from the base image.
+        - intel-npu-driver
+
         # --- Sunshine streaming host (JIS build, install-sunshine.sh)
         - miniupnpc
         - libcap
