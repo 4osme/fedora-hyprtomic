@@ -191,7 +191,7 @@ modules:
 
         # --- Fonts
         - google-noto-sans-cjk-fonts
-        - google-noto-color-emoji-fonts
+        - hfg-gmuend-openmoji-color-fonts
         - jetbrains-mono-nf-fonts
         - google-roboto-fonts # DMS UI face (Roboto Flex is not packaged in F45)
 

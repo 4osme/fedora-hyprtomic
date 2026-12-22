@@ -48,7 +48,7 @@
 | NetworkManager / bluez | dnf | IMG | 継続 | DMS コントロールセンターが system bus 経由で利用 |
 | gnome-keyring | dnf | IMG | **置換** | oo7-daemon / oo7-portal / pam_oo7。詳細は [Secret Service](secret-service.md) |
 | qt5-qtwayland | dnf | IMG | 継続 | Qt Wayland |
-| Noto CJK / Noto Color Emoji / twemoji | dnf | IMG | 継続 | 日本語・絵文字 |
+| Noto CJK / OpenMoji Color | dnf | IMG | 継続 | 日本語・絵文字 |
 | papirus-icon-theme | dnf | IMG | 継続 | DMS のアイコンテーマ候補 |
 | bibata-cursor-theme（COPR ririko66z） | dnf | IMG | 継続 | カーソルはコンポジタ側で必要 |
 | grim / slurp / wl-clipboard | dnf | IMG | 継続 | スクショ・クリップボード基盤 |
@@ -109,7 +109,7 @@
 | hypremoji | container | — | **廃止** | 絵文字は DMS ランチャ/入力から |
 | clipse / clipse-gui | container | — | **廃止** | DMS clipboard |
 | bibata-cursor-theme（AUR） | container | IMG | **統合** | ホスト COPR と重複 |
-| ttf-hackgen-nerd / ttf-twemoji | container | IMG | **統合** | Fedora パッケージへ読み替え |
+| ttf-hackgen-nerd / ttf-twemoji | container | IMG | **統合** | Fedora パッケージへ読み替え（絵文字は OpenMoji Color） |
 | hyprbind（prebuilt pacman） | container | — | **廃止** | DMS の keybinds モーダルに置換 |
 | Google Sans Flex（COPR RPM 抽出） | container | — | **廃止** | NixOS では Roboto Flex に置換済み |
 | hyprtomic-gui-session / uv venv / gui-99-finalize | container | — | **廃止（削除済み）** | コンテナ廃止に伴う |
