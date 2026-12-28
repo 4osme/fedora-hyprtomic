@@ -49,6 +49,15 @@ require_file /usr/share/xdg-desktop-portal/portals/oo7-portal.portal
 require_file /etc/xdg/xdg-desktop-portal/hyprland-portals.conf
 require_file /etc/xdg/xdg-desktop-portal/portals.conf
 
+# Fingerprint and password authentication for SDDM and the DMS lock screen.
+require_pkg fprintd
+require_pkg fprintd-pam
+require_file /usr/lib64/security/pam_fprintd.so
+require_file /usr/libexec/hyprtomic/pam-fingerprint-gate
+require_file /etc/pam.d/sddm
+require_file /etc/pam.d/dankshell
+require_file /etc/dms/cli-policy.json
+
 # Shell / launcher / IME.
 require_pkg dms
 require_pkg dms-cli
