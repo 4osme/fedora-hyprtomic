@@ -1,0 +1,7 @@
+{
+  "policy_version": 1,
+  "disable_custom_lock_pam": true,
+  "lock_settings": {
+    "enableFprint": false
+  }
+}

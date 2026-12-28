@@ -74,6 +74,27 @@ assert "gnome-keyring-daemon" not in (
     root / "etc/skel/.config/hypr/hyprland.lua"
 ).read_text(encoding="utf-8")
 
+# Both SDDM and the DMS lock screen must skip pam_fprintd for a typed password
+# and run a single bounded attempt only for an empty submit. The DMS admin
+# policy pins its lock screen to this service and disables its separate
+# background fingerprint loop.
+gate = "/usr/libexec/hyprtomic/pam-fingerprint-gate"
+for name in ("sddm", "dankshell"):
+    text = (root / "etc/pam.d" / name).read_text(encoding="utf-8")
+    live = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    exec_lines = [line for line in live if "pam_exec.so" in line and gate in line]
+    assert len(exec_lines) == 1, f"{name}: expected one pam_fingerprint gate line"
+    assert "expose_authtok" in exec_lines[0] and "success=1" in exec_lines[0], name
+    fprint_lines = [line for line in live if "pam_fprintd.so" in line]
+    assert len(fprint_lines) == 1, f"{name}: expected one bounded pam_fprintd line"
+    assert "timeout=10" in fprint_lines[0] and "max-tries=1" in fprint_lines[0], name
+    assert any(line.split()[0] == "auth" and "password-auth" in line for line in live), name
+
+import json
+policy = json.loads((root / "etc/dms/cli-policy.json").read_text(encoding="utf-8"))
+assert policy["disable_custom_lock_pam"] is True
+assert policy["lock_settings"]["enableFprint"] is False
+
 portal_paths = [
     root / "etc/skel/.config/xdg-desktop-portal/hyprland-portals.conf",
     root / "etc/xdg/xdg-desktop-portal/hyprland-portals.conf",

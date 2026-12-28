@@ -1,0 +1,23 @@
+#%PAM-1.0
+#
+# HyprTomic: the DMS lock screen uses the same bounded fingerprint flow as
+# SDDM.  A non-empty password succeeds in pam-fingerprint-gate and skips
+# pam_fprintd, so password entry never waits for the reader.  An empty submit
+# fails the gate and runs a single bounded fingerprint attempt; if it fails or
+# times out, password-auth asks for the password in the same PAM conversation.
+auth        [success=1 default=ignore] pam_exec.so quiet quiet_log expose_authtok /usr/libexec/hyprtomic/pam-fingerprint-gate
+auth        [success=done default=ignore] pam_fprintd.so timeout=10 max-tries=1
+auth        substack      password-auth
+auth        required      pam_permit.so
+
+account     required      pam_nologin.so
+account     include       password-auth
+
+password    substack      password-auth
+
+session     required      pam_selinux.so close
+session     required      pam_loginuid.so
+session     required      pam_selinux.so open
+session     optional      pam_keyinit.so force revoke
+session     required      pam_namespace.so
+session     include       password-auth
