@@ -127,7 +127,7 @@ jobs:
       # publish=false can be used for validation builds that must not push an
       # image. Normal PR/push runs publish as before.
       - name: Build Custom Image
-        uses: blue-build/github-action@v1.11
+        uses: blue-build/github-action@v1.15
         with:
           recipe: recipe.yml
           skip_checkout: true
